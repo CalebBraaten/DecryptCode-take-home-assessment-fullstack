@@ -7,6 +7,26 @@
  * If valid, call next().
  */
 function validateOrderBody(req, res, next) {
+  const body = req.body || {};
+  
+  if (!body.items || !Array.isArray(body.items)) {
+    return res.status(400).json({ error: 'items array is required' });
+  }
+  
+  if (body.items.length === 0) {
+    return res.status(400).json({ error: 'items array must not be empty' });
+  }
+  
+  for (const item of body.items) {
+    if (typeof item.productId !== 'string' || item.productId.trim() === '') {
+      return res.status(400).json({ error: 'productId must be a non-empty string' });
+    }
+    
+    if (typeof item.quantity !== 'number' || !Number.isInteger(item.quantity) || item.quantity <= 0) {
+      return res.status(400).json({ error: 'quantity must be a positive integer' });
+    }
+  }
+  
   next();
 }
 
