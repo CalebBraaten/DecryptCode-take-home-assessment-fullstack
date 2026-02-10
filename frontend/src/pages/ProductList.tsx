@@ -1,16 +1,17 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client';
 import { useCart } from '../context/CartContext';
 import type { Product, Category } from '../types';
 
 export default function ProductList() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [selectedCategory, setSelectedCategory] = useState<string>('');
-  const [sortBy, setSortBy] = useState<'name' | 'price-asc' | 'price-desc'>('name');
+  const selectedCategory = searchParams.get('category') || '';
+  const sortBy = (searchParams.get('sort') as 'name' | 'price-asc' | 'price-desc') || 'name';
   const { addToCart } = useCart();
 
   useEffect(() => {
@@ -65,7 +66,15 @@ export default function ProductList() {
           <select 
             id="category" 
             value={selectedCategory} 
-            onChange={(e) => setSelectedCategory(e.target.value)}
+            onChange={(e) => {
+              const newParams = new URLSearchParams(searchParams);
+              if (e.target.value) {
+                newParams.set('category', e.target.value);
+              } else {
+                newParams.delete('category');
+              }
+              setSearchParams(newParams);
+            }}
             style={{ padding: '0.5rem', borderRadius: '4px', border: '1px solid #ccc' }}
           >
             <option value="">All categories</option>
@@ -79,7 +88,11 @@ export default function ProductList() {
           <select 
             id="sort" 
             value={sortBy} 
-            onChange={(e) => setSortBy(e.target.value as any)}
+            onChange={(e) => {
+              const newParams = new URLSearchParams(searchParams);
+              newParams.set('sort', e.target.value);
+              setSearchParams(newParams);
+            }}
             style={{ padding: '0.5rem', borderRadius: '4px', border: '1px solid #ccc' }}
           >
             <option value="name">Name</option>
