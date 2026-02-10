@@ -1,13 +1,11 @@
 import { Routes, Route, Link } from 'react-router-dom';
 import ProductList from './pages/ProductList';
 import ProductDetail from './pages/ProductDetail';
-import Cart from './pages/Cart';
-import Home from './pages/Home';
-import OrderConfirmation from './pages/OrderConfirmation';
+import CartSidebar from './components/CartSidebar';
 import { useCart } from './context/CartContext';
 
 export default function App() {
-  const { getCartItemsCount } = useCart();
+  const { getCartItemsCount, openSidebar } = useCart();
   const cartItemsCount = getCartItemsCount();
 
   return (
@@ -15,22 +13,21 @@ export default function App() {
       <header style={headerStyle}>
         <Link to="/" style={logoStyle}>DecryptCode Shop</Link>
         <nav style={navStyle}>
-          <Link to="/">Home</Link>
-          <Link to="/products">Products</Link>
-          <Link to="/cart">
+          <button 
+            onClick={openSidebar}
+            style={cartButtonStyle}
+          >
             Cart {cartItemsCount > 0 && `(${cartItemsCount})`}
-          </Link>
+          </button>
         </nav>
       </header>
       <main style={mainStyle}>
         <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/products" element={<ProductList />} />
-          <Route path="/products/:id" element={<ProductDetail />} />
-          <Route path="/cart" element={<Cart />} />
-          <Route path="/order/confirmation" element={<OrderConfirmation />} />
+          <Route path="/" element={<ProductList />} />
+          <Route path="/:id" element={<ProductDetail />} />
         </Routes>
       </main>
+      <CartSidebar />
     </>
   );
 }
@@ -44,6 +41,15 @@ const headerStyle: React.CSSProperties = {
   alignItems: 'center',
 };
 
-const logoStyle: React.CSSProperties = { color: '#fff', fontWeight: 'bold', fontSize: '1.25rem' };
-const navStyle: React.CSSProperties = { display: 'flex', gap: '1.5rem' };
+const logoStyle: React.CSSProperties = { color: '#fff', fontWeight: 'bold', fontSize: '1.25rem', textDecoration: 'none' };
+const navStyle: React.CSSProperties = { display: 'flex', gap: '1.5rem', alignItems: 'center' };
+const cartButtonStyle: React.CSSProperties = {
+  background: 'transparent',
+  color: '#fff',
+  border: 'none',
+  cursor: 'pointer',
+  fontSize: '1rem',
+  padding: '0',
+  textDecoration: 'none',
+};
 const mainStyle: React.CSSProperties = { padding: '2rem', maxWidth: 1200, margin: '0 auto' };

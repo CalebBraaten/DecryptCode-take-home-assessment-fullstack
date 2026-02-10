@@ -13,12 +13,16 @@ export interface CartContextType {
   clearCart: () => void;
   getCartItemsCount: () => number;
   getCartTotal: (products: Record<string, { price: number }>) => number;
+  isSidebarOpen: boolean;
+  openSidebar: () => void;
+  closeSidebar: () => void;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   const addToCart = (productId: string, quantity: number = 1) => {
     setCartItems(prevItems => {
@@ -66,6 +70,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }, 0);
   };
 
+  const openSidebar = () => setIsSidebarOpen(true);
+  const closeSidebar = () => setIsSidebarOpen(false);
+
   return (
     <CartContext.Provider value={{
       cartItems,
@@ -75,6 +82,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
       clearCart,
       getCartItemsCount,
       getCartTotal,
+      isSidebarOpen,
+      openSidebar,
+      closeSidebar,
     }}>
       {children}
     </CartContext.Provider>

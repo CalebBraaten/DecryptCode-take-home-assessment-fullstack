@@ -95,7 +95,7 @@ export default function ProductList() {
           {sortedProducts.map((product) => (
             <li key={product.id} style={{ marginBottom: '1rem', padding: '1rem', border: '1px solid #ddd', borderRadius: '4px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Link to={`/products/${product.id}`} style={{ textDecoration: 'none', color: 'inherit', flex: 1 }}>
+                <Link to={`/${product.id}`} style={{ textDecoration: 'none', color: 'inherit', flex: 1 }}>
                   <h2 style={{ margin: '0 0 0.5rem 0' }}>{product.name}</h2>
                   <p style={{ margin: 0, color: '#666' }}>${product.price.toFixed(2)}</p>
                 </Link>
