@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import ProductList from '../ProductList';
+import { CartProvider } from '../../context/CartContext';
 
 vi.mock('../../api/client', () => ({
   api: {
@@ -22,9 +23,11 @@ describe('ProductList', () => {
     vi.mocked(api.getCategories).mockImplementation(() => new Promise(() => {}));
     
     render(
-      <MemoryRouter>
-        <ProductList />
-      </MemoryRouter>
+      <CartProvider>
+        <MemoryRouter>
+          <ProductList />
+        </MemoryRouter>
+      </CartProvider>
     );
     expect(screen.getByText(/loading products/i)).toBeInTheDocument();
   });
@@ -43,9 +46,11 @@ describe('ProductList', () => {
     vi.mocked(api.getCategories).mockResolvedValue(mockCategories);
 
     render(
-      <MemoryRouter>
-        <ProductList />
-      </MemoryRouter>
+      <CartProvider>
+        <MemoryRouter>
+          <ProductList />
+        </MemoryRouter>
+      </CartProvider>
     );
 
     await vi.waitFor(() => {
@@ -59,9 +64,11 @@ describe('ProductList', () => {
     vi.mocked(api.getCategories).mockRejectedValue(new Error('Network error'));
 
     render(
-      <MemoryRouter>
-        <ProductList />
-      </MemoryRouter>
+      <CartProvider>
+        <MemoryRouter>
+          <ProductList />
+        </MemoryRouter>
+      </CartProvider>
     );
 
     await vi.waitFor(() => {
@@ -79,9 +86,11 @@ describe('ProductList', () => {
     vi.mocked(api.getCategories).mockResolvedValue(mockCategories);
 
     render(
-      <MemoryRouter>
-        <ProductList />
-      </MemoryRouter>
+      <CartProvider>
+        <MemoryRouter>
+          <ProductList />
+        </MemoryRouter>
+      </CartProvider>
     );
 
     await vi.waitFor(() => {
@@ -94,9 +103,11 @@ describe('ProductList', () => {
     vi.mocked(api.getCategories).mockResolvedValue([]);
 
     render(
-      <MemoryRouter>
-        <ProductList />
-      </MemoryRouter>
+      <CartProvider>
+        <MemoryRouter>
+          <ProductList />
+        </MemoryRouter>
+      </CartProvider>
     );
 
     await vi.waitFor(() => {

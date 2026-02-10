@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client';
+import { useCart } from '../context/CartContext';
 import type { Product, Category } from '../types';
 
 export default function ProductList() {
@@ -10,6 +11,7 @@ export default function ProductList() {
   const [error, setError] = useState<string | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [sortBy, setSortBy] = useState<'name' | 'price-asc' | 'price-desc'>('name');
+  const { addToCart } = useCart();
 
   useEffect(() => {
     async function loadData() {
@@ -50,6 +52,10 @@ export default function ProductList() {
   if (loading) return <div>Loading products...</div>;
   if (error) return <div>Error: {error}</div>;
 
+  const handleQuickAdd = (productId: string) => {
+    addToCart(productId, 1);
+  };
+
   return (
     <div>
       <h1>Products</h1>
@@ -88,10 +94,26 @@ export default function ProductList() {
         <ul style={{ listStyle: 'none', padding: 0 }}>
           {sortedProducts.map((product) => (
             <li key={product.id} style={{ marginBottom: '1rem', padding: '1rem', border: '1px solid #ddd', borderRadius: '4px' }}>
-              <Link to={`/products/${product.id}`} style={{ textDecoration: 'none', color: 'inherit' }}>
-                <h2 style={{ margin: '0 0 0.5rem 0' }}>{product.name}</h2>
-                <p style={{ margin: 0, color: '#666' }}>${product.price.toFixed(2)}</p>
-              </Link>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Link to={`/products/${product.id}`} style={{ textDecoration: 'none', color: 'inherit', flex: 1 }}>
+                  <h2 style={{ margin: '0 0 0.5rem 0' }}>{product.name}</h2>
+                  <p style={{ margin: 0, color: '#666' }}>${product.price.toFixed(2)}</p>
+                </Link>
+                <button
+                  onClick={() => handleQuickAdd(product.id)}
+                  disabled={!product.inStock}
+                  style={{
+                    padding: '0.5rem 1rem',
+                    background: product.inStock ? '#1e3a5f' : '#ccc',
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: '4px',
+                    cursor: product.inStock ? 'pointer' : 'not-allowed',
+                  }}
+                >
+                  {product.inStock ? 'Add to Cart' : 'Out of Stock'}
+                </button>
+              </div>
             </li>
           ))}
         </ul>

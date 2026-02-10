@@ -3,8 +3,13 @@ import ProductList from './pages/ProductList';
 import ProductDetail from './pages/ProductDetail';
 import Cart from './pages/Cart';
 import Home from './pages/Home';
+import OrderConfirmation from './pages/OrderConfirmation';
+import { useCart } from './context/CartContext';
 
 export default function App() {
+  const { getCartItemsCount } = useCart();
+  const cartItemsCount = getCartItemsCount();
+
   return (
     <>
       <header style={headerStyle}>
@@ -12,7 +17,9 @@ export default function App() {
         <nav style={navStyle}>
           <Link to="/">Home</Link>
           <Link to="/products">Products</Link>
-          <Link to="/cart">Cart</Link>
+          <Link to="/cart">
+            Cart {cartItemsCount > 0 && `(${cartItemsCount})`}
+          </Link>
         </nav>
       </header>
       <main style={mainStyle}>
@@ -21,6 +28,7 @@ export default function App() {
           <Route path="/products" element={<ProductList />} />
           <Route path="/products/:id" element={<ProductDetail />} />
           <Route path="/cart" element={<Cart />} />
+          <Route path="/order/confirmation" element={<OrderConfirmation />} />
         </Routes>
       </main>
     </>

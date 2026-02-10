@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/types.ts","./src/vitest-env.d.ts","./src/api/client.ts","./src/context/cartcontext.tsx","./src/pages/cart.tsx","./src/pages/home.tsx","./src/pages/orderconfirmation.tsx","./src/pages/productdetail.tsx","./src/pages/productlist.tsx"],"version":"5.9.3"}

@@ -1,7 +1,8 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import ProductDetail from '../ProductDetail';
+import { CartProvider } from '../../context/CartContext';
 
 vi.mock('../../api/client', () => ({
   api: {
@@ -15,11 +16,13 @@ describe('ProductDetail', () => {
   it('shows loading state initially', () => {
     vi.mocked(api.getProduct).mockImplementation(() => new Promise(() => {}));
     render(
-      <MemoryRouter initialEntries={['/products/1']}>
-        <Routes>
-          <Route path="/products/:id" element={<ProductDetail />} />
-        </Routes>
-      </MemoryRouter>
+      <CartProvider>
+        <MemoryRouter initialEntries={['/products/1']}>
+          <Routes>
+            <Route path="/products/:id" element={<ProductDetail />} />
+          </Routes>
+        </MemoryRouter>
+      </CartProvider>
     );
     expect(screen.getByText(/loading/i)).toBeInTheDocument();
   });
@@ -40,11 +43,13 @@ describe('ProductDetail', () => {
     };
     vi.mocked(api.getProduct).mockResolvedValue(mockProduct);
     render(
-      <MemoryRouter initialEntries={['/products/1']}>
-        <Routes>
-          <Route path="/products/:id" element={<ProductDetail />} />
-        </Routes>
-      </MemoryRouter>
+      <CartProvider>
+        <MemoryRouter initialEntries={['/products/1']}>
+          <Routes>
+            <Route path="/products/:id" element={<ProductDetail />} />
+          </Routes>
+        </MemoryRouter>
+      </CartProvider>
     );
     
     await waitFor(() => {
@@ -59,11 +64,13 @@ describe('ProductDetail', () => {
   it('displays error message on failed fetch', async () => {
     vi.mocked(api.getProduct).mockRejectedValue(new Error('Network error'));
     render(
-      <MemoryRouter initialEntries={['/products/999']}>
-        <Routes>
-          <Route path="/products/:id" element={<ProductDetail />} />
-        </Routes>
-      </MemoryRouter>
+      <CartProvider>
+        <MemoryRouter initialEntries={['/products/999']}>
+          <Routes>
+            <Route path="/products/:id" element={<ProductDetail />} />
+          </Routes>
+        </MemoryRouter>
+      </CartProvider>
     );
     
     await waitFor(() => {
@@ -76,11 +83,13 @@ describe('ProductDetail', () => {
   it('displays error message when product not found (404)', async () => {
     vi.mocked(api.getProduct).mockRejectedValue(new Error('Product not found'));
     render(
-      <MemoryRouter initialEntries={['/products/nonexistent']}>
-        <Routes>
-          <Route path="/products/:id" element={<ProductDetail />} />
-        </Routes>
-      </MemoryRouter>
+      <CartProvider>
+        <MemoryRouter initialEntries={['/products/nonexistent']}>
+          <Routes>
+            <Route path="/products/:id" element={<ProductDetail />} />
+          </Routes>
+        </MemoryRouter>
+      </CartProvider>
     );
     
     await waitFor(() => {
@@ -106,15 +115,17 @@ describe('ProductDetail', () => {
     };
     vi.mocked(api.getProduct).mockResolvedValue(mockProduct);
     render(
-      <MemoryRouter initialEntries={['/products/1']}>
-        <Routes>
-          <Route path="/products/:id" element={<ProductDetail />} />
-        </Routes>
-      </MemoryRouter>
+      <CartProvider>
+        <MemoryRouter initialEntries={['/products/1']}>
+          <Routes>
+            <Route path="/products/:id" element={<ProductDetail />} />
+          </Routes>
+        </MemoryRouter>
+      </CartProvider>
     );
     
     await waitFor(() => {
- expect(screen.getByText(/no/i)).toBeInTheDocument();
+  expect(screen.getByText(/no/i)).toBeInTheDocument();
     });
   });
 
@@ -134,11 +145,13 @@ describe('ProductDetail', () => {
     };
     vi.mocked(api.getProduct).mockResolvedValue(mockProduct);
     render(
-      <MemoryRouter initialEntries={['/products/1']}>
-        <Routes>
-          <Route path="/products/:id" element={<ProductDetail />} />
-        </Routes>
-      </MemoryRouter>
+      <CartProvider>
+        <MemoryRouter initialEntries={['/products/1']}>
+          <Routes>
+            <Route path="/products/:id" element={<ProductDetail />} />
+          </Routes>
+        </MemoryRouter>
+      </CartProvider>
     );
     
     await waitFor(() => {

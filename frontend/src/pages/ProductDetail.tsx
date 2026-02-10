@@ -1,6 +1,7 @@
 import { useParams } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { api } from '../api/client';
+import { useCart } from '../context/CartContext';
 import type { Product } from '../types';
 
 export default function ProductDetail() {
@@ -8,6 +9,8 @@ export default function ProductDetail() {
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [addingToCart, setAddingToCart] = useState(false);
+  const { addToCart } = useCart();
 
   useEffect(() => {
     if (!id) {
@@ -18,7 +21,7 @@ export default function ProductDetail() {
 
     async function loadProduct() {
       try {
-        const data = await api.getProduct(id);
+        const data = await api.getProduct(id!);
         setProduct(data);
         setError(null);
       } catch (err) {
@@ -29,6 +32,17 @@ export default function ProductDetail() {
     }
     loadProduct();
   }, [id]);
+
+  const handleAddToCart = async () => {
+    if (!product) return;
+    setAddingToCart(true);
+    try {
+      await new Promise(resolve => setTimeout(resolve, 500));
+      addToCart(product.id, 1);
+    } finally {
+      setAddingToCart(false);
+    }
+  };
 
   if (loading) return <div>Loading product...</div>;
   if (error) return <div>Error: {error}</div>;
@@ -52,7 +66,25 @@ export default function ProductDetail() {
           ))}
         </div>
       )}
-      <div style={{ margin: '1. 0', color: '#666' }}>
+      <div style={{ margin: '2rem 0' }}>
+        <button
+          onClick={handleAddToCart}
+          disabled={!product.inStock || addingToCart}
+          style={{
+            padding: '0.75rem 2rem',
+            fontSize: '1rem',
+            background: product.inStock ? '#1e3a5f' : '#ccc',
+            color: 'white',
+            border: 'none',
+            borderRadius: '4px',
+            cursor: product.inStock ? 'pointer' : 'not-allowed',
+            opacity: addingToCart ? 0.6 : 1,
+          }}
+        >
+          {addingToCart ? 'Adding...' : !product.inStock ? 'Out of Stock' : 'Add to Cart'}
+        </button>
+      </div>
+      <div style={{ margin: '1rem 0', color: '#666' }}>
         <small>Product ID: {product.id}</small>
       </div>
     </div>

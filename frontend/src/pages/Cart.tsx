@@ -1,17 +1,12 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
-import type { Product, Order } from '../types';
-
-interface CartItem {
-  productId: string;
-  quantity: number;
-}
+import { useCart } from '../context/CartContext';
+import type { Product } from '../types';
 
 export default function Cart() {
-  const [cartItems] = useState<CartItem[]>([
-    { productId: 'prod1', quantity: 2 },
-    { productId: 'prod13', quantity: 1 },
-  ]);
+  const navigate = useNavigate();
+  const { cartItems, removeFromCart, updateQuantity, clearCart, getCartTotal } = useCart();
   const [products, setProducts] = useState<Record<string, Product>>({});
   const [loading, setLoading] = useState(true);
   const [email, setEmail] = useState('');
@@ -36,11 +31,7 @@ export default function Cart() {
     loadProducts();
   }, []);
 
-  const cartTotal = cartItems.reduce((total, item) => {
-    const product = products[item.productId];
-    if (!product) return total;
-    return total + (product.price * item.quantity);
-  }, 0);
+  const cartTotal = getCartTotal(products);
 
   const handlePlaceOrder = async () => {
     setPlacingOrder(true);
@@ -53,13 +44,30 @@ export default function Cart() {
           quantity: item.quantity,
         })),
       });
-      setOrderMessage({ type: 'success', text: `Order placed successfully! Order ID: ${order.id}` });
+      const customerEmail = email || undefined;
+      const total = getCartTotal(products);
+      const orderItems = cartItems.map(item => ({
+        productId: item.productId,
+        productName: products[item.productId]?.name || 'Unknown Product',
+        quantity: item.quantity,
+      }));
       setEmail('');
+      clearCart();
+      navigate('/order/confirmation', {
+        state: { orderId: order.id, customerEmail, total, items: orderItems }
+      });
     } catch (err) {
       setOrderMessage({ type: 'error', text: err instanceof Error ? err.message : 'Failed to place order' });
-    } finally {
       setPlacingOrder(false);
     }
+  };
+
+  const handleQuantityChange = (productId: string, newQuantity: number) => {
+    updateQuantity(productId, newQuantity);
+  };
+
+  const handleRemove = (productId: string) => {
+    removeFromCart(productId);
   };
 
   if (loading) return <div>Loading cart...</div>;
@@ -78,6 +86,7 @@ export default function Cart() {
                 <th style={{ textAlign: 'center', padding: '0.75rem' }}>Quantity</th>
                 <th style={{ textAlign: 'right', padding: '0.75rem' }}>Unit Price</th>
                 <th style={{ textAlign: 'right', padding: '0.75rem' }}>Line Total</th>
+                <th style={{ padding: '0.75rem' }}></th>
               </tr>
             </thead>
             <tbody>
@@ -88,9 +97,53 @@ export default function Cart() {
                 return (
                   <tr key={item.productId} style={{ borderBottom: '1px solid #eee' }}>
                     <td style={{ padding: '0.75rem' }}>{product.name}</td>
-                    <td style={{ textAlign: 'center', padding: '0.75rem' }}>{item.quantity}</td>
+                    <td style={{ textAlign: 'center', padding: '0.75rem' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', justifyContent: 'center' }}>
+                        <button
+                          onClick={() => handleQuantityChange(item.productId, item.quantity - 1)}
+                          disabled={item.quantity <= 1}
+                          style={{
+                            padding: '0.25rem 0.5rem',
+                            background: '#e5e7eb',
+                            border: '1px solid #ccc',
+                            borderRadius: '4px',
+                            cursor: item.quantity > 1 ? 'pointer' : 'not-allowed',
+                          }}
+                        >
+                          -
+                        </button>
+                        <span style={{ minWidth: '2rem', textAlign: 'center' }}>{item.quantity}</span>
+                        <button
+                          onClick={() => handleQuantityChange(item.productId, item.quantity + 1)}
+                          style={{
+                            padding: '0.25rem 0.5rem',
+                            background: '#e5e7eb',
+                            border: '1px solid #ccc',
+                            borderRadius: '4px',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          +
+                        </button>
+                      </div>
+                    </td>
                     <td style={{ textAlign: 'right', padding: '0.75rem' }}>${product.price.toFixed(2)}</td>
                     <td style={{ textAlign: 'right', padding: '0.75rem' }}>${lineTotal.toFixed(2)}</td>
+                    <td style={{ padding: '0.75rem' }}>
+                      <button
+                        onClick={() => handleRemove(item.productId)}
+                        style={{
+                          padding: '0.5rem 1rem',
+                          background: '#dc3545',
+                          color: 'white',
+                          border: 'none',
+                          borderRadius: '4px',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Remove
+                      </button>
+                    </td>
                   </tr>
                 );
               })}
